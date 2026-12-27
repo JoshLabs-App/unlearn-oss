@@ -1,0 +1,15 @@
+{
+  "name": "unlearn-english-worker",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "release:guard": "[ ! -f \"$HOME/bin/release-guard.mjs\" ] || node \"$HOME/bin/release-guard.mjs\"",
+    "deploy": "npm run -s release:guard -- pre --all && npm --prefix ../web run build && node ../scripts/perf-gate.mjs && npm run -s release:guard -- final && wrangler deploy && npm run -s release:guard -- done --verify https://unlearn.joshlabs.app/web-version.json=../web/dist/web-version.json",
+    "dev": "wrangler dev",
+    "test": "node --test --no-warnings src/*.test.ts"
+  },
+  "devDependencies": {
+    "wrangler": "^4.18.0"
+  }
+}

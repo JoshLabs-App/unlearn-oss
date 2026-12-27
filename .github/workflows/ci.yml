@@ -1,0 +1,31 @@
+# CI for the open-source snapshot.
+# Content data is excluded from this repo, so CI builds/checks code only
+# (empty structure / example data where a build needs input).
+# Security: no secrets are used or needed; fork PRs get no secrets;
+# pull_request_target is intentionally NOT used.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Web typecheck + build (game/story/audio content excluded)
+        working-directory: web
+        run: |
+          npm ci --ignore-scripts
+          npx tsc --noEmit
+          npx vite build
